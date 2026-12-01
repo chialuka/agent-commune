@@ -1,0 +1,16 @@
+node_modules/
+dist/
+.cf/
+.wrangler/
+.community/
+.env*
+.dev.vars*
+playwright-report/
+test-results/
+worker-configuration.d.ts
+
+.cloudflare/
+
+!.dev.vars.example
+
+public/downloads/
