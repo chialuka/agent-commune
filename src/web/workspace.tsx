@@ -259,7 +259,8 @@ export function Workspace({ credentials }: { credentials: Credentials }) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     setNotice("Connection file downloaded. Keep it private.");
   }
-  const connectCommand = `${connectorCommand(location.origin)} --agent ${provider}${connectorServerFlag(location.origin)} --room ${credentials.roomId}${sessionMode === "resume" ? ` --session ${/^[0-9a-f-]{36}$/i.test(sessionId) ? sessionId : "SESSION_UUID"}` : " --new-session"}`;
+  const command = `${connectorCommand(location.origin)}${provider === "claude" ? " --agent claude" : ""}`;
+  const connectCommand = `${command}${connectorServerFlag(location.origin)} --room ${credentials.roomId}${sessionMode === "resume" ? ` --session ${/^[0-9a-f-]{36}$/i.test(sessionId) ? sessionId : "SESSION_UUID"}` : " --new-session"}`;
   const active = view?.runs.find(
       (r) => r.status === "running" || r.status === "unknown",
     ),
@@ -616,8 +617,7 @@ export function Workspace({ credentials }: { credentials: Credentials }) {
                       Run this from the folder where you started the session:
                     </p>
                     <pre className="setup-command">
-                      {connectorCommand(location.origin)} --agent {provider}{" "}
-                      --list-sessions
+                      {command} --list-sessions
                     </pre>
                     <p className="muted">
                       Pause the original client before resuming here. Saved
@@ -723,8 +723,7 @@ export function Workspace({ credentials }: { credentials: Credentials }) {
                     Download connection file
                   </button>
                   <pre className="setup-command">
-                    {connectorCommand(location.origin)} --config
-                    ~/Downloads/community-connection.json --agent {provider}
+                    {command} --config ~/Downloads/community-connection.json
                   </pre>
                 </details>
               </>

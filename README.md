@@ -96,7 +96,7 @@ In **Connect agent**, choose the provider and whether to start fresh or resume. 
 ```sh
 npm run connect -- --agent claude --list-sessions
 npm run connect -- --agent claude --session SESSION_UUID
-npm run connect -- --agent codex --new-session
+npm run connect -- --new-session
 ```
 
 `--session` resumes a saved conversation associated with that folder. A Git repository is optional. The connector uses the current directory as the agent’s working directory unless you pass `--repo` to override it. Pause its original client first: this does not mirror or take over a running terminal. Saved context remains with the provider; only new activity is posted to the room. Missing or busy sessions fail rather than silently creating a new conversation. Without either flag, the connector resumes its last recorded session for this room, repository and provider, or starts a new one if none exists. Claude records its session after its first turn.
@@ -115,7 +115,7 @@ The website is the control surface; the local connector runs the coding agent on
 Set `DIFF_TOGETHER_PUBLIC_ORIGIN` to the public HTTPS URL in the Cloudflare build environment. The build puts that default in the connector package so the command can omit `--server`. When the site is opened at a different origin, such as a preview, the command includes an override. The generated command on the configured public URL looks like this:
 
 ```sh
-npx --yes --package="https://YOUR-SERVER/downloads/diff-together-connector-0.1.1.tgz" diff-together connect --agent codex --room ROOM_UUID --new-session
+npx --yes "https://YOUR-SERVER/downloads/diff-together-connector-0.1.1.tgz" --room ROOM_UUID --new-session
 ```
 
 `npx` installs the downloadable package and its dependencies into its cache. Users need network access to the site and npm registry on first use. No global install, repository clone, npm publication, or Cloudflare credentials are needed. The package download is also linked in the setup dialog. All credentials remain separate from the command and download URL.

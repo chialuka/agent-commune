@@ -14,5 +14,5 @@ export function connectorCommand(origin: string) {
   const server = new URL(origin);
   if (!["http:", "https:"].includes(server.protocol))
     throw new Error("Invalid server URL");
-  return `npx --yes --package="${server.origin}${CONNECTOR_DOWNLOAD}" diff-together connect`;
+  return `npx --yes "${server.origin}${CONNECTOR_DOWNLOAD}"`;
 }

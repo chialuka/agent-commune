@@ -182,13 +182,7 @@ try {
   );
   const { stdout: help } = await promisify(execFile)(
     "npx",
-    [
-      "--yes",
-      "--package=" + origin + packageUrl,
-      "diff-together",
-      "connect",
-      "--help",
-    ],
+    ["--yes", origin + packageUrl, "--help"],
     { cwd: temp, timeout: 120000 },
   );
   expect(help).toContain("Usage: diff-together connect");
