@@ -1,3 +1,4 @@
+import { CONNECTOR_SERVER } from "../shared/connector-distribution";
 import { z } from "zod";
 import { readFileSync, mkdirSync, realpathSync } from "node:fs";
 import { resolve, join, basename } from "node:path";
@@ -24,7 +25,7 @@ const { values, positionals } = parseArgs({
   allowPositionals: true,
   options: {
     config: { type: "string" },
-    server: { type: "string", default: "http://127.0.0.1:5173" },
+    server: { type: "string", default: CONNECTOR_SERVER },
     "state-dir": { type: "string" },
     pair: { type: "boolean", default: false },
     help: { type: "boolean", default: false },
@@ -45,7 +46,7 @@ if (
     (positionals[0] !== "connect" || positionals.length > 1))
 ) {
   console.log(
-    "Usage: diff-together connect [--repo /path/repo] [--server http://127.0.0.1:5173] [--room ROOM_UUID] [--agent codex|claude] [--session UUID | --new-session] [--list-sessions] [--demo] [--pair] [--codex /path/to/codex] [--config /path/connection.json]",
+    "Usage: diff-together connect [--repo /path/repo] [--server URL] [--room ROOM_UUID] [--agent codex|claude] [--session UUID | --new-session] [--list-sessions] [--demo] [--pair] [--codex /path/to/codex] [--config /path/connection.json]",
   );
   process.exit(values.help ? 0 : 1);
 }

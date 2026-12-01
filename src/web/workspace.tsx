@@ -1,5 +1,6 @@
 import {
   connectorCommand,
+  connectorServerFlag,
   CONNECTOR_DOWNLOAD,
 } from "../shared/connector-distribution";
 import { useUnreadChat } from "./use-unread-chat";
@@ -258,7 +259,7 @@ export function Workspace({ credentials }: { credentials: Credentials }) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     setNotice("Connection file downloaded. Keep it private.");
   }
-  const connectCommand = `${connectorCommand(location.origin)} --agent ${provider} --repo "/path/to/repo" --server ${location.origin} --room ${credentials.roomId}${sessionMode === "resume" ? ` --session ${/^[0-9a-f-]{36}$/i.test(sessionId) ? sessionId : "SESSION_UUID"}` : " --new-session"}`;
+  const connectCommand = `${connectorCommand(location.origin)} --agent ${provider}${connectorServerFlag(location.origin)} --room ${credentials.roomId}${sessionMode === "resume" ? ` --session ${/^[0-9a-f-]{36}$/i.test(sessionId) ? sessionId : "SESSION_UUID"}` : " --new-session"}`;
   const active = view?.runs.find(
       (r) => r.status === "running" || r.status === "unknown",
     ),
@@ -612,11 +613,11 @@ export function Workspace({ credentials }: { credentials: Credentials }) {
                       spellCheck={false}
                     />
                     <p className="muted">
-                      Find sessions for this repository on your computer:
+                      Run this from the folder where you started the session:
                     </p>
                     <pre className="setup-command">
                       {connectorCommand(location.origin)} --agent {provider}{" "}
-                      --repo "/path/to/repo" --list-sessions
+                      --list-sessions
                     </pre>
                     <p className="muted">
                       Pause the original client before resuming here. Saved
@@ -627,11 +628,10 @@ export function Workspace({ credentials }: { credentials: Credentials }) {
                 )}
                 <h3>1. Run the connector</h3>
                 <p className="muted">
-                  Install Node.js 22.23 or newer, then run this command in a
-                  terminal on the computer with your project. Replace
-                  /path/to/repo with your project folder. No source checkout is
-                  needed. {provider === "claude" ? "Claude Code" : "Codex"} must
-                  be installed and signed in on that computer.
+                  Open a terminal in your project folder and run this command.
+                  To resume, use the folder where you started the session.
+                  You’ll need Node.js 22.23 or newer and a signed-in{" "}
+                  {provider === "claude" ? "Claude Code" : "Codex"} CLI.
                 </p>
                 <pre className="setup-command">{connectCommand}</pre>
                 <button
@@ -641,7 +641,7 @@ export function Workspace({ credentials }: { credentials: Credentials }) {
                       .writeText(connectCommand)
                       .then(() =>
                         setNotice(
-                          "Command copied. Replace /path/to/repo with your project folder.",
+                          "Command copied. Run it from your project folder.",
                         ),
                       )
                       .catch(() =>
@@ -716,14 +716,15 @@ export function Workspace({ credentials }: { credentials: Credentials }) {
                 <details className="advanced-connection">
                   <summary>Advanced: connection file</summary>
                   <p className="muted">
-                    Use a connection file for manual setup. Keep it private.
+                    Keep the connection file private and run the command from
+                    your project folder.
                   </p>
                   <button className="quiet" onClick={download}>
                     Download connection file
                   </button>
                   <pre className="setup-command">
                     {connectorCommand(location.origin)} --config
-                    ~/Downloads/community-connection.json --repo /path/to/repo
+                    ~/Downloads/community-connection.json --agent {provider}
                   </pre>
                 </details>
               </>

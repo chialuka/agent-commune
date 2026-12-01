@@ -43,6 +43,11 @@ async function packConnector() {
       platform: "node",
       format: "esm",
       target: "node22",
+      define: {
+        "process.env.DIFF_TOGETHER_PUBLIC_ORIGIN": JSON.stringify(
+          process.env.DIFF_TOGETHER_PUBLIC_ORIGIN ?? "",
+        ),
+      },
       banner: { js: "#!/usr/bin/env node" },
     });
     await writeFile(

@@ -91,15 +91,15 @@ Clicking **Send invitation** in live mode sends a real email through `https://ap
 
 ### Codex and Claude Code sessions
 
-In **Connect agent**, choose the provider and whether to start fresh or resume. Run the generated command on the computer containing the repository and signed-in CLI, then enter its pairing code in the room.
+In **Connect agent**, choose the provider and whether to start fresh or resume. Run the generated command from your project folder on the computer with the signed-in CLI, then enter its pairing code in the room. To resume, use the folder where you started the session.
 
 ```sh
-npm run connect -- --agent claude --repo /path/to/repo --list-sessions
-npm run connect -- --agent claude --repo /path/to/repo --session SESSION_UUID
-npm run connect -- --agent codex --repo /path/to/repo --new-session
+npm run connect -- --agent claude --list-sessions
+npm run connect -- --agent claude --session SESSION_UUID
+npm run connect -- --agent codex --new-session
 ```
 
-`--session` resumes a saved conversation in that repository. Pause its original client first: this does not mirror or take over a running terminal. Saved context remains with the provider; only new activity is posted to the room. Missing or busy sessions fail rather than silently creating a new conversation. Without either flag, the connector resumes its last recorded session for this room, repository and provider, or starts a new one if none exists. Claude records its session after its first turn.
+`--session` resumes a saved conversation associated with that folder. A Git repository is optional. The connector uses the current directory as the agent’s working directory unless you pass `--repo` to override it. Pause its original client first: this does not mirror or take over a running terminal. Saved context remains with the provider; only new activity is posted to the room. Missing or busy sessions fail rather than silently creating a new conversation. Without either flag, the connector resumes its last recorded session for this room, repository and provider, or starts a new one if none exists. Claude records its session after its first turn.
 
 The host's computer runs the agent and retains credentials. Room participants can submit requests and see responses and tool activity. The host handles permission prompts; existing local provider permission rules still apply. Use `--claude /path/to/claude` or `--codex /path/to/codex` to select an executable.
 
@@ -109,13 +109,13 @@ The website is the control surface; the local connector runs the coding agent on
 
 1. Open the hosted website, go to `/connections`, and create a room with your name.
 2. Choose **Connect agent**, select the provider, and copy the connection command.
-3. With Node.js **22.23+** and npm installed, run the command on your computer after replacing `/path/to/repo` with your project folder.
+3. With Node.js **22.23+** and npm installed, open a terminal in your project folder and run the command.
 4. Enter the terminal’s pairing code in the same room. Keep the terminal running while using the agent.
 
-The generated command uses this form, with the current site's origin and room ID filled in automatically:
+Set `DIFF_TOGETHER_PUBLIC_ORIGIN` to the public HTTPS URL in the Cloudflare build environment. The build puts that default in the connector package so the command can omit `--server`. When the site is opened at a different origin, such as a preview, the command includes an override. The generated command on the configured public URL looks like this:
 
 ```sh
-npx --yes --package="https://YOUR-SERVER/downloads/diff-together-connector-0.1.0.tgz" diff-together connect --agent codex --repo "/path/to/repo" --server https://YOUR-SERVER --room ROOM_UUID --new-session
+npx --yes --package="https://YOUR-SERVER/downloads/diff-together-connector-0.1.1.tgz" diff-together connect --agent codex --room ROOM_UUID --new-session
 ```
 
 `npx` installs the downloadable package and its dependencies into its cache. Users need network access to the site and npm registry on first use. No global install, repository clone, npm publication, or Cloudflare credentials are needed. The package download is also linked in the setup dialog. All credentials remain separate from the command and download URL.
