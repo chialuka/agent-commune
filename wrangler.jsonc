@@ -1,0 +1,47 @@
+{
+  // The existing cf build and deploy commands use cloudflare.config.ts.
+  // When using Wrangler directly, run npm run build first to generate these paths.
+  "name": "diff-together",
+  "main": ".cloudflare/output/v1/workers/default/bundle/index.js",
+  "compatibility_date": "2026-11-30",
+  "assets": {
+    "directory": ".cloudflare/output/v1/workers/default/assets",
+    "not_found_handling": "single-page-application",
+    "run_worker_first": ["/api/*"]
+  },
+  "durable_objects": {
+    "bindings": [
+      { "name": "ROOMS", "class_name": "Room" },
+      { "name": "PAIRINGS", "class_name": "Pairing" }
+    ]
+  },
+  // Initial migration for a new Worker. For an existing Worker, use its
+  // deployed migration history before deploying through Wrangler.
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["Room", "Pairing"] }
+  ],
+  "vars": {
+    "EMAIL_FROM": "invites@rudala.com",
+    "EMAIL_MODE": "disabled",
+    "PUBLIC_APP_ORIGIN": ""
+  },
+  "observability": {
+    "enabled": false,
+    "head_sampling_rate": 1,
+    "redact_query_string": false,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "invocation_logs": true,
+      "persist": true
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 1,
+      "persist": true
+    },
+    "issue_detection": {
+      "enabled": true
+    }
+  }
+}
