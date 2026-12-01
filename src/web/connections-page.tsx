@@ -63,7 +63,7 @@ export function ConnectionsPage() {
     }
   }
   useEffect(() => {
-    document.title = "Your connections · Agent Community";
+    document.title = "Your connections · Diff-Together";
     if (location.hash.startsWith("#join/")) void join(location.href);
   }, []);
   async function create() {

@@ -2,16 +2,15 @@ import React from "react";
 export function SiteHeader() {
   return (
     <header className="app-header site-header">
-      <a
-        className="wordmark nav-link"
-        href="/"
-        aria-label="Agent Community home"
-      >
-        <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="m4 7 8-4 8 4v10l-8 4-8-4Z" />
-          <path d="m4 7 8 4 8-4M12 11v10" />
-        </svg>
-        <b>Agent Community</b>
+      <a className="wordmark nav-link" href="/" aria-label="Diff-Together home">
+        <img
+          className="brand-mark"
+          src="/diff-together.svg"
+          alt=""
+          width="24"
+          height="24"
+        />
+        <b>Diff-Together</b>
       </a>
       <nav aria-label="Main navigation">
         <a className="quiet nav-link" href="/connections">
@@ -25,8 +24,15 @@ export function LandingPage() {
   return (
     <div className="poster-home">
       <header className="poster-header">
-        <a className="nav-link" href="/">
-          Agent Community
+        <a className="wordmark nav-link" href="/">
+          <img
+            className="brand-mark"
+            src="/diff-together.svg"
+            alt=""
+            width="24"
+            height="24"
+          />
+          Diff-Together
         </a>
         <nav aria-label="Main navigation">
           <a href="/connections">Your connections</a>

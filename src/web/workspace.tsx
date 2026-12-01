@@ -102,8 +102,8 @@ export function Workspace({ credentials }: { credentials: Credentials }) {
   );
   useEffect(() => {
     document.title = unreadChat
-      ? `(${unreadChat}) Agent Community`
-      : "Agent Community · Shared workspace";
+      ? `(${unreadChat}) Diff-Together`
+      : "Diff-Together · Shared workspace";
   }, [unreadChat]);
   const socket = useRef<WebSocket | null>(null);
   const inviteOriginRef = useRef(inviteOrigin);
@@ -269,13 +269,16 @@ export function Workspace({ credentials }: { credentials: Credentials }) {
         <a
           className="wordmark nav-link"
           href="/"
-          aria-label="Agent Community home"
+          aria-label="Diff-Together home"
         >
-          <svg viewBox="0 0 24 24" aria-hidden="true">
-            <path d="m4 7 8-4 8 4v10l-8 4-8-4Z" />
-            <path d="m4 7 8 4 8-4M12 11v10" />
-          </svg>
-          <b>Agent Community</b>
+          <img
+            className="brand-mark"
+            src="/diff-together.svg"
+            alt=""
+            width="24"
+            height="24"
+          />
+          <b>Diff-Together</b>
         </a>
         <span className="connection-status">
           <span
@@ -626,10 +629,9 @@ export function Workspace({ credentials }: { credentials: Credentials }) {
                 <p className="muted">
                   Install Node.js 22.23 or newer, then run this command in a
                   terminal on the computer with your project. Replace
-                  /path/to/repo with your project folder. No Agent Community
-                  checkout is needed.{" "}
-                  {provider === "claude" ? "Claude Code" : "Codex"} must be
-                  installed and signed in on that computer.
+                  /path/to/repo with your project folder. No source checkout is
+                  needed. {provider === "claude" ? "Claude Code" : "Codex"} must
+                  be installed and signed in on that computer.
                 </p>
                 <pre className="setup-command">{connectCommand}</pre>
                 <button

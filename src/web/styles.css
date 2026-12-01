@@ -89,14 +89,6 @@ p {
   font-weight: 550;
   letter-spacing: -0.15px;
 }
-.wordmark svg {
-  width: 23px;
-  height: 23px;
-  stroke: #b8b6ff;
-  stroke-width: 1.5;
-  fill: none;
-  stroke-linejoin: round;
-}
 .connection-status {
   display: flex;
   align-items: center;
@@ -1317,4 +1309,12 @@ a.primary {
 .poster-home a:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: 4px;
+}
+
+.brand-mark {
+  display: block;
+  flex: none;
+}
+.poster-header .wordmark {
+  gap: 10px;
 }
