@@ -1,0 +1,3 @@
+# Copy to .dev.vars and replace the value with your Resend sending API key.
+# Server-side only; never put this key in a VITE_ variable.
+RESEND_API_KEY=replace-with-your-resend-api-key
