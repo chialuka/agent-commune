@@ -30,11 +30,11 @@ export function buildInvitationEmail(input: {
     );
   const host = input.hostName.replace(/[\r\n]+/g, " ");
   return {
-    from: { email: input.from, name: "Agent Community" },
+    from: { email: input.from, name: "Diff-Together" },
     to: input.to,
     subject: `${host} invited you to a coding session`,
-    text: `Hi ${input.guestName},\n\n${input.hostName} invited you to join their Agent Community room.\n\nJoin the room: ${input.link}\n\nThis invitation can be used once and expires in 15 minutes. If you were not expecting it, you can ignore this email.`,
-    html: `<!doctype html><html><body style="margin:0;background:#f5f5fa;font-family:Arial,sans-serif;color:#242735"><main style="max-width:480px;margin:32px auto;padding:32px;background:#fff;border:1px solid #e7e8ef;border-radius:12px"><p style="font-size:13px;color:#77718e">Agent Community</p><h1 style="font-size:22px">Join your teammate</h1><p>Hi ${escape(input.guestName)},</p><p>${escape(input.hostName)} invited you to join their coding session.</p><p style="margin:28px 0"><a href="${escape(input.link)}" style="background:#5c5bd5;color:white;text-decoration:none;padding:12px 18px;border-radius:7px">Join room</a></p><p style="font-size:12px;color:#858498">This invitation can be used once and expires in 15 minutes.</p><p style="font-size:12px;color:#858498">If the button does not work, open this link:<br><a href="${escape(input.link)}">${escape(input.link)}</a></p><p style="font-size:12px;color:#858498">If you were not expecting this invitation, you can ignore it.</p></main></body></html>`,
+    text: `Hi ${input.guestName},\n\n${input.hostName} invited you to join their Diff-Together room.\n\nJoin the room: ${input.link}\n\nThis invitation can be used once and expires in 15 minutes. If you were not expecting it, you can ignore this email.`,
+    html: `<!doctype html><html><body style="margin:0;background:#f5f5fa;font-family:Arial,sans-serif;color:#242735"><main style="max-width:480px;margin:32px auto;padding:32px;background:#fff;border:1px solid #e7e8ef;border-radius:12px"><p style="font-size:13px;color:#77718e">Diff-Together</p><h1 style="font-size:22px">Join your teammate</h1><p>Hi ${escape(input.guestName)},</p><p>${escape(input.hostName)} invited you to join their coding session.</p><p style="margin:28px 0"><a href="${escape(input.link)}" style="background:#5c5bd5;color:white;text-decoration:none;padding:12px 18px;border-radius:7px">Join room</a></p><p style="font-size:12px;color:#858498">This invitation can be used once and expires in 15 minutes.</p><p style="font-size:12px;color:#858498">If the button does not work, open this link:<br><a href="${escape(input.link)}">${escape(input.link)}</a></p><p style="font-size:12px;color:#858498">If you were not expecting this invitation, you can ignore it.</p></main></body></html>`,
   };
 }
 export function emailInviteLink(
@@ -87,7 +87,7 @@ export async function sendInvitationEmail(
       headers: {
         Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
-        "User-Agent": "agent-community/0.1.0",
+        "User-Agent": "diff-together/0.1.0",
         "Idempotency-Key": `room-invite/${input.roomId}/${input.requestId}`,
       },
       body: JSON.stringify({

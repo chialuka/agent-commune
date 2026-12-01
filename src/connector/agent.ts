@@ -179,8 +179,8 @@ export class CodexAgent implements Agent {
     if (this.handshaken) return;
     await this.request("initialize", {
       clientInfo: {
-        name: "agent_community",
-        title: "Agent Community",
+        name: "diff_together",
+        title: "Diff-Together",
         version: "0.1.0",
       },
       capabilities: null,
@@ -260,7 +260,7 @@ export class CodexAgent implements Agent {
           error: {
             code: -32601,
             message:
-              "This request is not supported by Agent Community; action denied.",
+              "This request is not supported by Diff-Together; action denied.",
           },
         });
       return;

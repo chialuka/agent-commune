@@ -24,7 +24,7 @@ export function buildConnector() {
   return (pending ??= packConnector());
 }
 async function packConnector() {
-  const directory = await mkdtemp(join(tmpdir(), "agent-community-package-"));
+  const directory = await mkdtemp(join(tmpdir(), "diff-together-package-"));
   try {
     const lock = JSON.parse(
       await readFile(join(root, "package-lock.json"), "utf8"),
@@ -49,12 +49,12 @@ async function packConnector() {
       join(directory, "package.json"),
       JSON.stringify(
         {
-          name: "agent-community-connector",
+          name: "diff-together-connector",
           version: CONNECTOR_VERSION,
           description:
-            "Local Codex and Claude Code connector for Agent Community",
+            "Local Codex and Claude Code connector for Diff-Together",
           type: "module",
-          bin: { "agent-community": "connector.mjs" },
+          bin: { "diff-together": "connector.mjs" },
           engines: { node: ">=22.23" },
           files: ["connector.mjs"],
           dependencies,

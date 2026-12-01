@@ -1,10 +1,10 @@
 import { bindings, defineConfig, defineWorker, exports } from "cf/config";
 import * as entrypoint from "./src/worker/index.ts" with { type: "cf-worker" };
-const emailMode = process.env.AGENT_COMMUNITY_EMAIL_MODE ?? "disabled";
+const emailMode = process.env.DIFF_TOGETHER_EMAIL_MODE ?? "disabled";
 const emailFrom =
-  process.env.AGENT_COMMUNITY_EMAIL_FROM ?? "invites@rudala.com";
+  process.env.DIFF_TOGETHER_EMAIL_FROM ?? "invites@rudala.com";
 const roomWorker = defineWorker({
-  name: "agent-community",
+  name: "diff-together",
   compatibilityDate: "2026-11-30",
   entrypoint,
   exports: {
@@ -24,7 +24,7 @@ export default defineConfig({
       EMAIL_FROM: bindings.text(emailFrom),
       EMAIL_MODE: bindings.text(emailMode),
       PUBLIC_APP_ORIGIN: bindings.text(
-        process.env.AGENT_COMMUNITY_PUBLIC_ORIGIN ?? "",
+        process.env.DIFF_TOGETHER_PUBLIC_ORIGIN ?? "",
       ),
       PAIRINGS: bindings.durableObject<typeof roomWorker, "Pairing">({
         worker: roomWorker,

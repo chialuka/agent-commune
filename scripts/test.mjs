@@ -16,7 +16,7 @@ const server = spawn(
     env: {
       ...process.env,
       NO_COLOR: "1",
-      AGENT_COMMUNITY_EMAIL_MODE: "preview",
+      DIFF_TOGETHER_EMAIL_MODE: "preview",
     },
   },
 );

@@ -46,7 +46,7 @@ test("Codex startup failure rejects initialization without an unhandled error", 
   const agent = new CodexAgent(
     process.cwd(),
     () => {},
-    "/definitely-missing/agent-community-codex",
+    "/definitely-missing/diff-together-codex",
   );
   try {
     await assert.rejects(agent.initialize(), /ENOENT/);

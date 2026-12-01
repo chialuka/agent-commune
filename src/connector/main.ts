@@ -45,7 +45,7 @@ if (
     (positionals[0] !== "connect" || positionals.length > 1))
 ) {
   console.log(
-    "Usage: agent-community connect [--repo /path/repo] [--server http://127.0.0.1:5173] [--room ROOM_UUID] [--agent codex|claude] [--session UUID | --new-session] [--list-sessions] [--demo] [--pair] [--codex /path/to/codex] [--config /path/connection.json]",
+    "Usage: diff-together connect [--repo /path/repo] [--server http://127.0.0.1:5173] [--room ROOM_UUID] [--agent codex|claude] [--session UUID | --new-session] [--list-sessions] [--demo] [--pair] [--codex /path/to/codex] [--config /path/connection.json]",
   );
   process.exit(values.help ? 0 : 1);
 }
@@ -109,7 +109,7 @@ if (values["list-sessions"]) {
   process.exit(0);
 }
 const stateDir = resolve(
-  values["state-dir"] ?? join(homedir(), ".config", "agent-community"),
+  values["state-dir"] ?? join(homedir(), ".config", "diff-together"),
 );
 let selectedConfig: Connection | undefined;
 if (values.config) {

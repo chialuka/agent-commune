@@ -33,7 +33,7 @@ test("email invitations escape content and include plain text, a one-time link a
   });
   assert.deepEqual(mail.from, {
     email: "invites@rudala.com",
-    name: "Agent Community",
+    name: "Diff-Together",
   });
   assert.equal(mail.to, input.email);
   assert.equal(mail.subject.includes("\n"), false);
@@ -71,13 +71,13 @@ test("live Resend requests carry the sender, secret, text and stable idempotency
   assert.equal(options.redirect, "error");
   const headers = new Headers(options.headers);
   assert.equal(headers.get("Authorization"), "Bearer re_test_only");
-  assert.equal(headers.get("User-Agent"), "agent-community/0.1.0");
+  assert.equal(headers.get("User-Agent"), "diff-together/0.1.0");
   assert.equal(
     headers.get("Idempotency-Key"),
     `room-invite/${input.roomId}/${input.requestId}`,
   );
   const body = JSON.parse(String(options.body));
-  assert.equal(body.from, "Agent Community <invites@rudala.com>");
+  assert.equal(body.from, "Diff-Together <invites@rudala.com>");
   assert.deepEqual(body.to, [input.email]);
   assert.ok(body.html.includes(input.link));
   assert.ok(body.text.includes(input.link));

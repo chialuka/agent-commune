@@ -1,5 +1,5 @@
 {
-  "name": "agent-community",
+  "name": "diff-together",
   "private": true,
   "type": "module",
   "scripts": {
@@ -10,7 +10,7 @@
     "test": "node scripts/test.mjs",
     "types": "cf workers types",
     "format": "prettier --write src tests scripts *.ts *.json README.md",
-    "connect": "node bin/agent-community.mjs connect"
+    "connect": "node bin/diff-together.mjs connect"
   },
   "engines": {
     "node": ">=22.23"
@@ -39,6 +39,6 @@
     "vite": "^8.4.0"
   },
   "bin": {
-    "agent-community": "./bin/agent-community.mjs"
+    "diff-together": "./bin/diff-together.mjs"
   }
 }

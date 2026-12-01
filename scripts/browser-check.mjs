@@ -185,17 +185,17 @@ try {
     [
       "--yes",
       "--package=" + origin + packageUrl,
-      "agent-community",
+      "diff-together",
       "connect",
       "--help",
     ],
     { cwd: temp, timeout: 120000 },
   );
-  expect(help).toContain("Usage: agent-community connect");
+  expect(help).toContain("Usage: diff-together connect");
   const connectorArgs = [
     join(
       installDirectory,
-      "node_modules/agent-community-connector/connector.mjs",
+      "node_modules/diff-together-connector/connector.mjs",
     ),
     "connect",
     "--repo",
@@ -348,7 +348,7 @@ try {
   await expect(
     guest.getByRole("tab", { name: "Chat, 2 unread messages", exact: true }),
   ).toBeVisible();
-  await expect(guest).toHaveTitle(/^\(2\) Agent Community/);
+  await expect(guest).toHaveTitle(/^\(2\) Diff-Together/);
   await guest.reload();
   await expect(
     guest.getByRole("tab", { name: "Chat, 2 unread messages", exact: true }),

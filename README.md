@@ -1,4 +1,4 @@
-# Agent Community
+# Diff-Together
 
 A shared workspace for multiple humans programming with a host-owned agent, with anonymous room creation and pairing on a public HTTPS server. The host starts a room, invites a named guest, and connects a repository. Agent work and teammate chat are visible side by side. On larger screens, either pane can collapse to a narrow rail so the other fills the space. Drafts are retained, and unread chat counts remain visible on the collapsed Chat rail. The agent pane shows connection setup until an agent is attached. On screens up to 760px wide, Agent and Chat use tabs. Switching tabs preserves drafts and keeps agent work running. Members and connection controls open on demand. Typing indicators show which teammates are composing in Chat or Agent; they clear when sending, pausing, changing tabs, or disconnecting. Draft text is never shared. On mobile, Chat shows an unread count for teammate messages received while the conversation is hidden. Opening Chat clears it; the read position survives refreshes within the browser session. Agent requests activate only while an agent is connected; previous responses remain readable after a disconnect. Everyone sees the shared request queue; the host controls execution approvals and interruption.
 
@@ -52,7 +52,7 @@ With `npm run dev` running, `node scripts/browser-check.mjs` also checks the rea
 
 The browser and connector initiate outbound WebSockets to the room. Credentials authenticate in the first socket message, never in URL query strings. Server-derived participant identity supplies authorship and permissions. Connector credentials are distinct from the host's interactive credentials. Room authentication stores credential hashes. Pairing temporarily holds a handoff credential until the device confirms local persistence or the code expires; polling requires a separate private device secret.
 
-The room persists a materialized snapshot with a monotonically increasing sequence. Reconnecting clients receive the complete current state, including partial responses; there is no separate replay API in this slice. Paired credentials and journals are stored outside the repository under `~/.config/agent-community/` (override with `--state-dir`). Credential files use mode `0600`. Saved connections are scoped to server, repository, and adapter. Advanced manual-file connections retain the legacy `.community/<room-id>.sqlite` journal inside the selected repository; add `.community/` to that repository's ignore file when using that flow. Duplicate event delivery is acknowledged without applying it twice.
+The room persists a materialized snapshot with a monotonically increasing sequence. Reconnecting clients receive the complete current state, including partial responses; there is no separate replay API in this slice. Paired credentials and journals are stored outside the repository under `~/.config/diff-together/` (override with `--state-dir`). Credential files use mode `0600`. Saved connections are scoped to server, repository, and adapter. Advanced manual-file connections retain the legacy `.community/<room-id>.sqlite` journal inside the selected repository; add `.community/` to that repository's ignore file when using that flow. Duplicate event delivery is acknowledged without applying it twice.
 
 One connector may attach at a time. A dropped connector makes active work **unknown** and blocks new dispatch. A still-running connector can reconcile the same run; its durable outbox replays missed output. A connector process restart starts a new agent thread and cannot recover an in-flight Codex process. Stop the old connector, inspect local changes, then use **Close uncertain run** before reconnecting. Never automatically rerun uncertain work.
 
@@ -76,18 +76,18 @@ Copy `.dev.vars.example` to `.dev.vars` and replace the placeholder `RESEND_API_
 ```sh
 cp .dev.vars.example .dev.vars
 # Edit .dev.vars locally to set RESEND_API_KEY.
-AGENT_COMMUNITY_EMAIL_MODE=live npm run dev
+DIFF_TOGETHER_EMAIL_MODE=live npm run dev
 ```
 
 For previews that make no Resend requests:
 
 ```sh
-AGENT_COMMUNITY_EMAIL_MODE=preview npm run dev
+DIFF_TOGETHER_EMAIL_MODE=preview npm run dev
 ```
 
 Clicking **Send invitation** in live mode sends a real email through `https://api.resend.com/emails`. Acceptance does not guarantee inbox delivery. A stable Resend idempotency key supplements the room's duplicate-send protection. Errors and timeouts retain a copyable link; timeouts are reported as uncertain rather than proof that no email was sent. No automatic send retries are performed.
 
-`AGENT_COMMUNITY_EMAIL_FROM` overrides the sender (default `invites@rudala.com`). `AGENT_COMMUNITY_PUBLIC_ORIGIN` configures the public invitation origin (default the current development tunnel). Email links must match that configured public HTTPS origin. Mode and sender settings are read by `cloudflare.config.ts` at startup, so restart the dev server after changing them. The preview shown in Members is plain text; live messages contain both HTML and plain text. No deployment or DNS changes are performed by this setup.
+`DIFF_TOGETHER_EMAIL_FROM` overrides the sender (default `invites@rudala.com`). `DIFF_TOGETHER_PUBLIC_ORIGIN` configures the public invitation origin (default the current development tunnel). Email links must match that configured public HTTPS origin. Mode and sender settings are read by `cloudflare.config.ts` at startup, so restart the dev server after changing them. The preview shown in Members is plain text; live messages contain both HTML and plain text. No deployment or DNS changes are performed by this setup.
 
 ### Codex and Claude Code sessions
 
@@ -115,7 +115,7 @@ The website is the control surface; the local connector runs the coding agent on
 The generated command uses this form, with the current site's origin and room ID filled in automatically:
 
 ```sh
-npx --yes --package="https://YOUR-SERVER/downloads/agent-community-connector-0.1.0.tgz" agent-community connect --agent codex --repo "/path/to/repo" --server https://YOUR-SERVER --room ROOM_UUID --new-session
+npx --yes --package="https://YOUR-SERVER/downloads/diff-together-connector-0.1.0.tgz" diff-together connect --agent codex --repo "/path/to/repo" --server https://YOUR-SERVER --room ROOM_UUID --new-session
 ```
 
 `npx` installs the downloadable package and its dependencies into its cache. Users need network access to the site and npm registry on first use. No global install, repository clone, npm publication, or Cloudflare credentials are needed. The package download is also linked in the setup dialog. All credentials remain separate from the command and download URL.
