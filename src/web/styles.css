@@ -1066,10 +1066,6 @@ dialog > .muted {
   color: inherit;
   font: inherit;
 }
-.session-setup input {
-  width: 100%;
-  margin-top: 8px;
-}
 @media (max-width: 500px) {
   .connection-options {
     grid-template-columns: 1fr;

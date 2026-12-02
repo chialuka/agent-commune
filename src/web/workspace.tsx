@@ -86,8 +86,6 @@ export function Workspace({ credentials }: { credentials: Credentials }) {
     [invite, setInvite] = useState(""),
     [notice, setNotice] = useState(""),
     [provider, setProvider] = useState<"codex" | "claude">("codex"),
-    [sessionMode, setSessionMode] = useState<"new" | "resume">("new"),
-    [sessionId, setSessionId] = useState(""),
     [pairingCode, setPairingCode] = useState(""),
     [pairingBusy, setPairingBusy] = useState(false),
     [panel, setPanel] = useState<"members" | "agent" | null>(null);
@@ -143,7 +141,7 @@ export function Workspace({ credentials }: { credentials: Credentials }) {
           setPairingCode("");
           setPanel(null);
           setNotice(
-            `Paired ${msg.repository}. Starting ${agentLabel(msg.adapter)}…`,
+            `Paired ${msg.repository}. Check your terminal for ${agentLabel(msg.adapter)} startup status.`,
           );
         }
         if (msg.type === "emailInvite") {
@@ -259,8 +257,9 @@ export function Workspace({ credentials }: { credentials: Credentials }) {
     setTimeout(() => URL.revokeObjectURL(url), 1000);
     setNotice("Connection file downloaded. Keep it private.");
   }
-  const command = `${connectorCommand(location.origin)}${provider === "claude" ? " --agent claude" : ""}`;
-  const connectCommand = `${command}${connectorServerFlag(location.origin)} --room ${credentials.roomId}${sessionMode === "resume" ? ` --session ${/^[0-9a-f-]{36}$/i.test(sessionId) ? sessionId : "SESSION_UUID"}` : " --new-session"}`;
+  const fromNpm = process.env.DIFF_TOGETHER_CONNECTOR_FROM_NPM === "1";
+  const command = `${connectorCommand(location.origin, fromNpm)}${provider === "claude" ? " --agent claude" : ""}`;
+  const connectCommand = `${command}${connectorServerFlag(location.origin, fromNpm)} --room ${credentials.roomId}`;
   const active = view?.runs.find(
       (r) => r.status === "running" || r.status === "unknown",
     ),
@@ -590,46 +589,11 @@ export function Workspace({ credentials }: { credentials: Credentials }) {
                       <option value="claude">Claude Code</option>
                     </select>
                   </label>
-                  <label>
-                    Conversation
-                    <select
-                      value={sessionMode}
-                      onChange={(e) =>
-                        setSessionMode(e.target.value as "new" | "resume")
-                      }
-                    >
-                      <option value="new">Start a new session</option>
-                      <option value="resume">Resume a saved session</option>
-                    </select>
-                  </label>
                 </div>
-                {sessionMode === "resume" && (
-                  <div className="session-setup">
-                    <label htmlFor="agent-session-id">Session ID</label>
-                    <input
-                      id="agent-session-id"
-                      value={sessionId}
-                      onChange={(e) => setSessionId(e.target.value.trim())}
-                      placeholder="Paste the saved session UUID"
-                      spellCheck={false}
-                    />
-                    <p className="muted">
-                      Run this from the folder where you started the session:
-                    </p>
-                    <pre className="setup-command">
-                      {command} --list-sessions
-                    </pre>
-                    <p className="muted">
-                      Pause the original client before resuming here. Saved
-                      context stays with the agent; previous messages are not
-                      posted to the room.
-                    </p>
-                  </div>
-                )}
                 <h3>1. Run the connector</h3>
                 <p className="muted">
                   Open a terminal in your project folder and run this command.
-                  To resume, use the folder where you started the session.
+                  Choose whether to start or resume a session in the terminal.
                   You’ll need Node.js 22.23 or newer and a signed-in{" "}
                   {provider === "claude" ? "Claude Code" : "Codex"} CLI.
                 </p>
@@ -680,7 +644,7 @@ export function Workspace({ credentials }: { credentials: Credentials }) {
                 >
                   <label htmlFor="pairing-code">Pairing code</label>
                   <p className="muted">
-                    Enter the code shown in your terminal.
+                    If your terminal shows a pairing code, enter it here.
                   </p>
                   <div>
                     <input

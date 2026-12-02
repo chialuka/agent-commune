@@ -91,7 +91,7 @@ Clicking **Send invitation** in live mode sends a real email through `https://ap
 
 ### Codex and Claude Code sessions
 
-In **Connect agent**, choose the provider and whether to start fresh or resume. Run the generated command from your project folder on the computer with the signed-in CLI, then enter its pairing code in the room. To resume, use the folder where you started the session.
+In **Connect agent**, choose the provider and run the generated command from your project folder on the computer with the signed-in CLI. The terminal asks whether to create a session or connect a saved one. To resume, run the connector from the folder where you started the session and choose it from the numbered list. If the terminal prints a pairing code, enter it in the room.
 
 ```sh
 npm run connect -- --agent claude --list-sessions
@@ -99,7 +99,7 @@ npm run connect -- --agent claude --session SESSION_UUID
 npm run connect -- --new-session
 ```
 
-`--session` resumes a saved conversation associated with that folder. A Git repository is optional. The connector uses the current directory as the agent’s working directory unless you pass `--repo` to override it. Pause its original client first: this does not mirror or take over a running terminal. Saved context remains with the provider; only new activity is posted to the room. Missing or busy sessions fail rather than silently creating a new conversation. Without either flag, the connector resumes its last recorded session for this room, repository and provider, or starts a new one if none exists. Claude records its session after its first turn.
+`--session` resumes a saved conversation associated with that folder. A Git repository is optional. The connector uses the current directory as the agent’s working directory unless you pass `--repo` to override it. Pause its original client first: this does not mirror or take over a running terminal. Saved context remains with the provider; only new activity is posted to the room. Missing or busy sessions fail rather than silently creating a new conversation. With `--room`, pass either flag when running without an interactive terminal. Checkout commands without `--room` and commands using `--config` still resume the last recorded session by default, or start a new one if none exists. Claude records its session after its first turn.
 
 The host's computer runs the agent and retains credentials. Room participants can submit requests and see responses and tool activity. The host handles permission prompts; existing local provider permission rules still apply. Use `--claude /path/to/claude` or `--codex /path/to/codex` to select an executable.
 
@@ -115,13 +115,19 @@ The website is the control surface; the local connector runs the coding agent on
 Set `DIFF_TOGETHER_PUBLIC_ORIGIN` to the public HTTPS URL in the Cloudflare build environment. The build puts that default in the connector package so the command can omit `--server`. When the site is opened at a different origin, such as a preview, the command includes an override. The generated command on the configured public URL looks like this:
 
 ```sh
-npx --yes "https://YOUR-SERVER/downloads/diff-together-connector-0.1.1.tgz" --room ROOM_UUID --new-session
+npx --yes "https://YOUR-SERVER/downloads/diff-together-connector-0.1.2.tgz" --room ROOM_UUID
 ```
 
 `npx` installs the downloadable package and its dependencies into its cache. Users need network access to the site and npm registry on first use. No global install, repository clone, npm publication, or Cloudflare credentials are needed. The package download is also linked in the setup dialog. All credentials remain separate from the command and download URL.
 
 The eight-character pairing code expires after ten minutes. Only that room's host can claim a room-specific code, and only the registering device can retrieve the resulting connector credential using its private device secret. Repeating the same command reuses the saved connection. Credentials are scoped to server, repository, provider, and room; multiple rooms do not overwrite one another. The older checkout command without `--room` remains supported.
 
-Vite generates the connector tarball automatically during development startup and production builds through `scripts/build-connector.ts`. The tarball includes compiled connector code and a dependency manifest; source files, development tooling, and credentials are excluded. It is copied into the Worker’s static assets under `/downloads/`. Bump `CONNECTOR_VERSION` in `src/shared/connector-distribution.ts` when releasing changed connector code so users get a new package URL rather than a cached previous release. Deploy the Worker and its static assets together.
+Vite generates the connector tarball automatically during development startup and production builds through `scripts/build-connector.ts`. The tarball includes compiled connector code and a dependency manifest; source files, development tooling, and credentials are excluded. It is copied into the Worker’s static assets under `/downloads/`. Bump `CONNECTOR_VERSION` in `src/shared/connector-distribution.ts` when releasing changed connector code so users get a new package URL rather than a cached previous release. To prepare the npm release, run `npm run connector:pack`. This creates `dist/npm/diff-together-connector-0.1.2.tgz` with the hosted service as its default server. Once the tarball is published to npm, users can run:
+
+```sh
+npx diff-together-connector --room ROOM_UUID
+```
+
+Add `--agent claude` for Claude Code. Set `DIFF_TOGETHER_CONNECTOR_FROM_NPM=1` when building the website after the npm release to show the npm command in **Connect agent**. The site adds `--server` when opened at an origin other than the npm package's default.
 
 Production configuration still needs the room and pairing Durable Object bindings declared in `cloudflare.config.ts`. Email is optional; for email invitations, configure the deployed HTTPS origin, verified sender, and server-side Resend secret as described above. Local rooms and browser credentials are not transferred to a deployed origin. Anonymous room creation currently has no global creation quota or account-based recovery; closing the browser session can lose host access.

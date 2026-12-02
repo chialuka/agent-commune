@@ -5,6 +5,9 @@ import react from "@vitejs/plugin-react";
 import { cloudflare } from "@cloudflare/vite-plugin";
 export default defineConfig({
   define: {
+    "process.env.DIFF_TOGETHER_CONNECTOR_FROM_NPM": JSON.stringify(
+      process.env.DIFF_TOGETHER_CONNECTOR_FROM_NPM ?? "",
+    ),
     "process.env.DIFF_TOGETHER_PUBLIC_ORIGIN": JSON.stringify(
       process.env.DIFF_TOGETHER_PUBLIC_ORIGIN ?? "",
     ),

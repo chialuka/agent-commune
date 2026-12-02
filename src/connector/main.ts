@@ -16,6 +16,7 @@ import { ClaudeAgent } from "./claude";
 import { accessSync, constants } from "node:fs";
 import { delimiter } from "node:path";
 import { resolveCodexExecutable } from "./codex-executable";
+import { pickSession } from "./session-picker";
 import { parseArgs } from "node:util";
 import { DatabaseSync } from "node:sqlite";
 import WebSocket from "ws";
@@ -46,7 +47,7 @@ if (
     (positionals[0] !== "connect" || positionals.length > 1))
 ) {
   console.log(
-    "Usage: diff-together connect [--repo /path/repo] [--server URL] [--room ROOM_UUID] [--agent codex|claude] [--session UUID | --new-session] [--list-sessions] [--demo] [--pair] [--codex /path/to/codex] [--config /path/connection.json]",
+    "Usage: diff-together-connector [connect] [--repo /path/repo] [--server URL] [--room ROOM_UUID] [--agent codex|claude] [--session UUID | --new-session] [--list-sessions] [--demo] [--pair] [--codex /path/to/codex] [--config /path/connection.json]",
   );
   process.exit(values.help ? 0 : 1);
 }
@@ -62,6 +63,19 @@ if (
 if (values.room && !z.string().uuid().safeParse(values.room).success)
   throw new Error("--room must be a room UUID");
 const adapter = values.demo ? "demo" : (values.agent as "codex" | "claude");
+const promptForSession =
+  adapter !== "demo" &&
+  Boolean(values.room) &&
+  !values.config &&
+  !values["list-sessions"] &&
+  !values.session &&
+  !values["new-session"];
+if (promptForSession && !(process.stdin.isTTY && process.stdout.isTTY)) {
+  console.error(
+    "Use --new-session or --session UUID when running without an interactive terminal.",
+  );
+  process.exit(1);
+}
 let codexExecutable: string | undefined;
 let claudeExecutable: string | undefined;
 try {
@@ -96,18 +110,38 @@ try {
   process.exit(1);
 }
 const repo = realpathSync(values.repo ?? process.cwd());
-if (values["list-sessions"]) {
-  if (adapter === "demo") throw new Error("Demo has no saved sessions");
+async function listSessions() {
   const listing =
     adapter === "claude"
       ? new ClaudeAgent(repo, () => {}, claudeExecutable!)
       : new CodexAgent(repo, () => {}, codexExecutable);
   try {
-    console.log(JSON.stringify(await listing.listSessions(), null, 2));
+    return await listing.listSessions();
   } finally {
     listing.close();
   }
+}
+if (values["list-sessions"]) {
+  if (adapter === "demo") throw new Error("Demo has no saved sessions");
+  console.log(JSON.stringify(await listSessions(), null, 2));
   process.exit(0);
+}
+let chosenSession: string | undefined;
+if (promptForSession) {
+  try {
+    const selection = await pickSession(listSessions);
+    if (selection === null) {
+      console.log("Connection canceled.");
+      process.exit(130);
+    }
+    chosenSession = selection;
+  } catch (error) {
+    console.error(
+      "Could not list sessions:",
+      error instanceof Error ? error.message : error,
+    );
+    process.exit(1);
+  }
 }
 const stateDir = resolve(
   values["state-dir"] ?? join(homedir(), ".config", "diff-together"),
@@ -211,7 +245,8 @@ let resumeId: string | undefined;
 if (!(agent instanceof DemoAgent)) {
   resumeId =
     values.session ??
-    (values["new-session"]
+    chosenSession ??
+    (values["new-session"] || promptForSession
       ? undefined
       : (db.prepare("SELECT id FROM sessions WHERE key=?").get(adapter + repo)
           ?.id as string | undefined));
@@ -294,7 +329,8 @@ async function receive(msg: Record<string, unknown>) {
           }
         : {}),
     });
-    console.log(`Connected · ${adapter} · ${repo}`);
+    console.log(`Connected to room ${config.roomId} · ${adapter} · ${repo}`);
+    console.log("Keep this terminal open. Press Ctrl+C to disconnect.");
     return;
   }
   if (msg.type === "ack") {

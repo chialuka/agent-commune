@@ -4,6 +4,7 @@
   "type": "module",
   "scripts": {
     "dev": "cf dev",
+    "connector:pack": "node --import tsx scripts/pack-connector.ts",
     "connector": "tsx src/connector/main.ts",
     "typecheck": "tsc --noEmit",
     "build": "cf build",

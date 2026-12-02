@@ -134,18 +134,10 @@ try {
     host.getByRole("button", { name: "Download connection file" }),
   ).toBeHidden();
   await host.getByRole("combobox", { name: /^Agent/ }).selectOption("claude");
-  await host
-    .getByRole("combobox", { name: /^Conversation/ })
-    .selectOption("resume");
-  await host
-    .getByLabel("Session ID", { exact: true })
-    .fill("11111111-1111-4111-8111-111111111111");
-  await expect(host.locator(".setup-command").nth(1)).toContainText(
-    "--session 11111111-1111-4111-8111-111111111111",
-  );
-  await expect(host.locator(".setup-command").first()).toContainText(
-    "--agent claude",
-  );
+  const connectionCommand = host.locator(".setup-command").first();
+  await expect(connectionCommand).toContainText("--agent claude");
+  await expect(connectionCommand).toContainText(`--room ${firstRoom}`);
+  await expect(connectionCommand).not.toContainText("--new-session");
   await host.screenshot({
     path: ".community/connect-agent.png",
     fullPage: true,
@@ -157,9 +149,6 @@ try {
   });
   await host.setViewportSize({ width: 1440, height: 1000 });
   await host.getByRole("combobox", { name: /^Agent/ }).selectOption("codex");
-  await host
-    .getByRole("combobox", { name: /^Conversation/ })
-    .selectOption("new");
   const packageUrl = await host
     .getByRole("link", { name: "Download connector package" })
     .getAttribute("href");
@@ -185,7 +174,7 @@ try {
     ["--yes", origin + packageUrl, "--help"],
     { cwd: temp, timeout: 120000 },
   );
-  expect(help).toContain("Usage: diff-together connect");
+  expect(help).toContain("Usage: diff-together-connector");
   const connectorArgs = [
     join(
       installDirectory,
