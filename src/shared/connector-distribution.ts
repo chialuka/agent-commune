@@ -1,4 +1,4 @@
-export const CONNECTOR_VERSION = "0.1.2";
+export const CONNECTOR_VERSION = "0.1.3";
 export const CONNECTOR_PACKAGE = "diff-together-connector";
 export const CONNECTOR_NPM_SERVER =
   "https://diff-together.alukachiama.workers.dev";

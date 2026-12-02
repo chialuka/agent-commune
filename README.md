@@ -115,14 +115,14 @@ The website is the control surface; the local connector runs the coding agent on
 Set `DIFF_TOGETHER_PUBLIC_ORIGIN` to the public HTTPS URL in the Cloudflare build environment. The build puts that default in the connector package so the command can omit `--server`. When the site is opened at a different origin, such as a preview, the command includes an override. The generated command on the configured public URL looks like this:
 
 ```sh
-npx --yes "https://YOUR-SERVER/downloads/diff-together-connector-0.1.2.tgz" --room ROOM_UUID
+npx --yes "https://YOUR-SERVER/downloads/diff-together-connector-0.1.3.tgz" --room ROOM_UUID
 ```
 
 `npx` installs the downloadable package and its dependencies into its cache. Users need network access to the site and npm registry on first use. No global install, repository clone, npm publication, or Cloudflare credentials are needed. The package download is also linked in the setup dialog. All credentials remain separate from the command and download URL.
 
 The eight-character pairing code expires after ten minutes. Only that room's host can claim a room-specific code, and only the registering device can retrieve the resulting connector credential using its private device secret. Repeating the same command reuses the saved connection. Credentials are scoped to server, repository, provider, and room; multiple rooms do not overwrite one another. The older checkout command without `--room` remains supported.
 
-Vite generates the connector tarball automatically during development startup and production builds through `scripts/build-connector.ts`. The tarball includes compiled connector code and a dependency manifest; source files, development tooling, and credentials are excluded. It is copied into the Worker’s static assets under `/downloads/`. Bump `CONNECTOR_VERSION` in `src/shared/connector-distribution.ts` when releasing changed connector code so users get a new package URL rather than a cached previous release. To prepare the npm release, run `npm run connector:pack`. This creates `dist/npm/diff-together-connector-0.1.2.tgz` with the hosted service as its default server. Once the tarball is published to npm, users can run:
+Vite generates the connector tarball automatically during development startup and production builds through `scripts/build-connector.ts`. The tarball includes compiled connector code and a dependency manifest; source files, development tooling, and credentials are excluded. It is copied into the Worker’s static assets under `/downloads/`. Bump `CONNECTOR_VERSION` in `src/shared/connector-distribution.ts` when releasing changed connector code so users get a new package URL rather than a cached previous release. To prepare the npm release, run `npm run connector:pack`. This creates `dist/npm/diff-together-connector-0.1.3.tgz` with the hosted service as its default server. Once the tarball is published to npm, users can run:
 
 ```sh
 npx diff-together-connector --room ROOM_UUID

@@ -85,6 +85,10 @@ async function packConnector(destination: string, defaultOrigin: string) {
       ),
     );
     await copyFile(join(root, "LICENSE"), join(directory, "LICENSE"));
+    await copyFile(
+      join(root, "src/connector/README.md"),
+      join(directory, "README.md"),
+    );
     const { stdout } = await promisify(execFile)(
       process.platform === "win32" ? "npm.cmd" : "npm",
       [
