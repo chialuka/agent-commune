@@ -2,6 +2,22 @@
 
 A shared workspace for multiple humans programming with a host-owned agent, with anonymous room creation and pairing on a public HTTPS server. The host starts a room, invites a named guest, and connects a repository. Agent work and teammate chat are visible side by side. On larger screens, either pane can collapse to a narrow rail so the other fills the space. Drafts are retained, and unread chat counts remain visible on the collapsed Chat rail. The agent pane shows connection setup until an agent is attached. On screens up to 760px wide, Agent and Chat use tabs. Switching tabs preserves drafts and keeps agent work running. Members and connection controls open on demand. Typing indicators show which teammates are composing in Chat or Agent; they clear when sending, pausing, changing tabs, or disconnecting. Draft text is never shared. On mobile, Chat shows an unread count for teammate messages received while the conversation is hidden. Opening Chat clears it; the read position survives refreshes within the browser session. Agent requests activate only while an agent is connected; previous responses remain readable after a disconnect. Everyone sees the shared request queue; the host controls execution approvals and interruption.
 
+## Connect to a hosted room
+
+The [Diff-Together connector is available on npm](https://www.npmjs.com/package/diff-together-connector). Install Node.js **22.23+** and npm, and sign in to the Codex or Claude Code CLI on your computer.
+
+1. Create a room on [Diff-Together](https://diff-together.alukachiama.workers.dev/connections) and find its room ID in the command under **Connect agent**.
+2. From your project folder, run the connector with that room ID. Codex is the default. Add `--agent claude` for Claude Code.
+
+   ```sh
+   npx diff-together-connector --room ROOM_ID
+   ```
+
+3. Choose whether to create a new session or resume a saved one.
+4. If the terminal prints a pairing code, enter it under **Connect agent** in the same room. Keep the terminal open while the agent is connected.
+
+The npm package defaults to the hosted Diff-Together service. For another server, pass `--server https://YOUR-SERVER`. The connector connects over an outbound WebSocket, so you can run it without cloning this repository or exposing a local port. See the [connector README](src/connector/README.md) for more CLI options.
+
 ## Run locally
 
 Requires Node **22.23+** (or a supported newer release), npm, and optionally a signed-in Codex CLI. The project pins the current Cloudflare CLI/Vite release candidates; their configuration format is still evolving.
@@ -21,7 +37,7 @@ npm run connect -- --repo /absolute/path/to/repository --demo
 
 The demo streams simulated responses without running commands or editing files. Include the word **approval** in a request to exercise a host approval.
 
-Restart the same command to reuse saved credentials. Add `--pair` to pair with another room; use `--server` to select a server other than `http://127.0.0.1:5173`. The development command above is project-local. End users can use the site-hosted connector package described below without a checkout or npm publication. Manual connection files remain available under **Advanced: connection file**.
+Restart the same command to reuse saved credentials. Add `--pair` to pair with another room; use `--server` to select a server other than `http://127.0.0.1:5173`. Manual connection files remain available under **Advanced: connection file**.
 
 For Codex, remove `--demo`. The connector launches its own `codex app-server` using the host's existing local sign-in. The connector searches PATH and the installed macOS ChatGPT app bundle for Codex before pairing. Override discovery with `--codex /absolute/path/to/codex`. Missing executables are reported before requesting a pairing code. Agent credentials are never sent to the room service. The connector uses workspace-write sandboxing and the untrusted approval policy; the host is prompted for actions the runtime flags, rather than every individual operation. Unsupported agent permission/elicitation requests are rejected.
 
@@ -103,31 +119,10 @@ npm run connect -- --new-session
 
 The host's computer runs the agent and retains credentials. Room participants can submit requests and see responses and tool activity. The host handles permission prompts; existing local provider permission rules still apply. Use `--claude /path/to/claude` or `--codex /path/to/codex` to select an executable.
 
-## Connecting to a hosted server without a checkout
+## Connector packaging
 
-The website is the control surface; the local connector runs the coding agent on the computer with the repository and signed-in Codex or Claude Code CLI. It makes an outbound secure WebSocket connection to the public room service. The host does not need to expose a local port or run a development server.
+Run `npm run connector:pack` to build the npm release tarball in `dist/npm/`. Bump `CONNECTOR_VERSION` in `src/shared/connector-distribution.ts` for each release. The archive contains the compiled connector, package manifest, README, and license.
 
-1. Open the hosted website, go to `/connections`, and create a room with your name.
-2. Choose **Connect agent**, select the provider, and copy the connection command.
-3. With Node.js **22.23+** and npm installed, open a terminal in your project folder and run the command.
-4. Enter the terminal’s pairing code in the same room. Keep the terminal running while using the agent.
-
-Set `DIFF_TOGETHER_PUBLIC_ORIGIN` to the public HTTPS URL in the Cloudflare build environment. The build puts that default in the connector package so the command can omit `--server`. When the site is opened at a different origin, such as a preview, the command includes an override. The generated command on the configured public URL looks like this:
-
-```sh
-npx --yes "https://YOUR-SERVER/downloads/diff-together-connector-0.1.3.tgz" --room ROOM_UUID
-```
-
-`npx` installs the downloadable package and its dependencies into its cache. Users need network access to the site and npm registry on first use. No global install, repository clone, npm publication, or Cloudflare credentials are needed. The package download is also linked in the setup dialog. All credentials remain separate from the command and download URL.
-
-The eight-character pairing code expires after ten minutes. Only that room's host can claim a room-specific code, and only the registering device can retrieve the resulting connector credential using its private device secret. Repeating the same command reuses the saved connection. Credentials are scoped to server, repository, provider, and room; multiple rooms do not overwrite one another. The older checkout command without `--room` remains supported.
-
-Vite generates the connector tarball automatically during development startup and production builds through `scripts/build-connector.ts`. The tarball includes compiled connector code and a dependency manifest; source files, development tooling, and credentials are excluded. It is copied into the Worker’s static assets under `/downloads/`. Bump `CONNECTOR_VERSION` in `src/shared/connector-distribution.ts` when releasing changed connector code so users get a new package URL rather than a cached previous release. To prepare the npm release, run `npm run connector:pack`. This creates `dist/npm/diff-together-connector-0.1.3.tgz` with the hosted service as its default server. Once the tarball is published to npm, users can run:
-
-```sh
-npx diff-together-connector --room ROOM_UUID
-```
-
-Add `--agent claude` for Claude Code. Set `DIFF_TOGETHER_CONNECTOR_FROM_NPM=1` when building the website after the npm release to show the npm command in **Connect agent**. The site adds `--server` when opened at an origin other than the npm package's default.
+Vite also builds a site-hosted tarball under `/downloads/` for use with local and self-hosted instances. Set `DIFF_TOGETHER_PUBLIC_ORIGIN` to configure its default server. Set `DIFF_TOGETHER_CONNECTOR_FROM_NPM=1` when building the website to show the npm command in **Connect agent**. The site adds `--server` when its origin differs from the npm package default.
 
 Production configuration still needs the room and pairing Durable Object bindings declared in `cloudflare.config.ts`. Email is optional; for email invitations, configure the deployed HTTPS origin, verified sender, and server-side Resend secret as described above. Local rooms and browser credentials are not transferred to a deployed origin. Anonymous room creation currently has no global creation quota or account-based recovery; closing the browser session can lose host access.
